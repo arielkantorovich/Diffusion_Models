@@ -18,7 +18,8 @@ RUN pip install --no-cache-dir \
     numpy \
     matplotlib \
     jupyter \
-    ipython
+    ipython \
+    torchsummary
 
 # Create a directory for persistent data
 RUN mkdir -p /workspace/data
