@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  diffusion_models:
+    build: .
+    container_name: Diffusion_Models
+    image: diffusion_models:latest
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - CUDA_VISIBLE_DEVICES=0
+    volumes:
+      - ./:/workspace
+      - ./data:/workspace/data
+    stdin_open: true
+    tty: true
+    shm_size: '8gb'
