@@ -1,7 +1,7 @@
 from typing import Union, Sequence
 import matplotlib.pyplot as plt
 import torch
-
+from torchvision import transforms
 
 def show_images(
     images: Union[torch.Tensor, Sequence[torch.Tensor]],
@@ -38,4 +38,37 @@ def show_images(
         plt.axis("off")
 
     plt.tight_layout()
+    plt.show()
+
+
+def show_tensor_image(image: torch.Tensor) -> None:
+    """
+    convert tensor images to the format of an image on the CPU.
+    """
+    reverse_transforms = transforms.Compose([
+        transforms.Lambda(lambda t: (t + 1) / 2),
+        transforms.Lambda(lambda t: torch.minimum(torch.tensor([1]), t)),
+        transforms.Lambda(lambda t: torch.maximum(torch.tensor([0]), t)),
+        transforms.ToPILImage(),
+    ])
+    plt.imshow(reverse_transforms(image[0].detach().cpu()))
+
+
+@torch.no_grad()
+def plot_sample(model: torch.nn.Module, imgs: torch.Tensor, imgs_noisy: torch.Tensor) -> None:
+    # Take first image of batch
+    imgs = imgs[[0], :, :, :]
+    imgs_pred = model(imgs_noisy)
+
+    nrows = 1
+    ncols = 3
+    samples = {
+        "Original" : imgs,
+        "Noise Added" : imgs_noisy,
+        "Predicted Original" : imgs_pred
+    }
+    for i, (title, img) in enumerate(samples.items()):
+        ax = plt.subplot(nrows, ncols, i+1)
+        ax.set_title(title)
+        show_tensor_image(img)
     plt.show()
